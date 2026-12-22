@@ -1,19 +1,47 @@
 # Agent Black Box
 
-**A flight recorder and observability platform for AI agents.**
+**A self-hosted observability companion for AI models and agents.**
 
-Agent Black Box records explicitly surfaced application events—agent runs, tool calls, inputs and outputs, errors, durations, and metadata—so developers can inspect what happened during an execution.
+Agent Black Box is being built as both:
+1. A local application with a dashboard that individuals can run on their own devices.
+2. A developer SDK and integration layer that people add to their own agents and AI workflows.
 
-It does **not** inspect or expose hidden model reasoning or private chain-of-thought. It records only events your application deliberately sends to it.
+It records explicitly surfaced application telemetry—runs, model/provider metadata, tool calls, inputs and outputs (when enabled), errors, durations, token usage, and estimated costs—so users can inspect and compare how their AI systems perform.
 
-## Current features
+It does **not** secretly inspect conversations, read arbitrary AI applications, or expose hidden model reasoning/private chain-of-thought. An integration must deliberately send telemetry to Black Box.
+
+## Product pillars
+
+- **Observer:** inspect agent runs, model calls, tool calls, timelines, errors, and performance.
+- **Analyzer:** understand latency, reliability, token usage, and estimated costs.
+- **Comparator:** compare two models, agents, or versions on equivalent tasks using recorded measurements and user-defined evaluations.
+
+## Current implementation
 
 - Python SDK for creating traces and recording events.
-- `TraceRecorder.capture()` wraps a callable and records its input, output, exceptions, and execution duration.
 - FastAPI backend for trace ingestion and retrieval.
 - SQLite persistence for locally stored traces.
-- HTTP client that sends SDK traces to the backend.
-- Dark dashboard for trace exploration and event payload inspection.
+- HTTP client for sending SDK traces to the backend.
+- React dashboard for trace exploration, event payloads, execution health, and tool latency analytics.
+- Demo scripts for successful and failing traces.
+
+Provider-specific adapters, a polished installer, and GPT/Claude/MCP integrations are planned; they are not yet implemented.
+
+## How the product is intended to work
+
+```text
+GPT / Claude / Gemini / custom agents
+                 |
+       SDKs and explicit integrations
+                 |
+          Black Box API
+                 |
+       Local storage and analytics
+                 |
+       Local observability dashboard
+```
+
+Users choose which integrations to enable and what telemetry to share. The default direction is local-first/self-hosted.
 
 ## Run locally (Windows PowerShell)
 
@@ -21,7 +49,7 @@ From the repository root:
 
 ```powershell
 py -m venv .venv
-.\.venv\Scripts\Activate.ps1
+.\\.venv\\Scripts\\Activate.ps1
 py -m pip install -r backend/requirements.txt
 py -m pip install -r requirements-dev.txt
 py -m uvicorn app.main:app --app-dir backend --reload
@@ -29,26 +57,27 @@ py -m uvicorn app.main:app --app-dir backend --reload
 
 Keep the backend terminal running. Open http://127.0.0.1:8000/docs to inspect the API.
 
-## Send a successful demo trace
-
-Open a **second** PowerShell terminal:
+Start the frontend in a second terminal:
 
 ```powershell
-cd C:\Users\Manish\Agent-Black-Box
-.\.venv\Scripts\Activate.ps1
-git pull origin main
-py examples/send_trace.py
+cd frontend
+npm install
+npm run dev
 ```
 
-This runs a local demonstration function, measures its execution time, records input/output, and sends the trace to the API. It is a local demo function, not a live external search integration. Each run generates a fresh trace ID.
+Open the local URL printed by Vite (usually http://localhost:5173).
 
-## Send a controlled failure trace
+## Send demo traces
+
+In another terminal from the repository root:
 
 ```powershell
+.\\.venv\\Scripts\\Activate.ps1
+py examples/send_trace.py
 py examples/send_failure_trace.py
 ```
 
-This deliberately raises a local `TimeoutError`, records the error and duration, marks the trace as failed, and sends it to the API. In the dashboard, choose **Failures** to inspect it.
+These examples generate local demonstration events. They do not call GPT, Claude, or another hosted model.
 
 ## Run tests
 
@@ -59,11 +88,12 @@ py -m pytest
 ## Project structure
 
 - `sdk/blackbox/`: Python tracing SDK and HTTP client.
-- `backend/app/`: FastAPI application and SQLite persistence.
-- `frontend/`: dark React dashboard.
+- `backend/app/`: FastAPI application, persistence, and analytics.
+- `frontend/`: React dashboard.
 - `examples/`: runnable demonstrations.
-- `tests/`: SDK tests.
+- `tests/`: SDK and analytics tests.
+- `docs/`: product and technical plans.
 
-## Safety and data handling
+## Privacy and security
 
-Use only non-sensitive demo data with the local development server. The current API is intended for local development and does not provide authentication or production-grade access controls. Do not expose it publicly or send secrets, credentials, or personal data.
+The current API is intended for local development and does not provide production-grade authentication or access controls. Do not expose it publicly or send secrets, credentials, or sensitive personal data. Before broader distribution, the project needs authentication, redaction controls, retention settings, secure defaults, and documented threat boundaries.
