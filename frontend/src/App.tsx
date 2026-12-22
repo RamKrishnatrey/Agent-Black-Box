@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Activity, AlertCircle, ArrowDownRight, ArrowUpRight, Box, Check, ChevronDown, ChevronRight, Clock3, Command, Database, ExternalLink, Filter, Layers3, LoaderCircle, RefreshCw, Search, Server, ShieldCheck, Zap } from "lucide-react";
 
 type Trace = { trace_id: string; name: string; started_at: string; finished_at: string | null; status: string; event_count: number };
+type Analytics = { total_traces:number; total_events:number; successful_traces:number; failed_traces:number; running_traces:number; success_rate:number; failure_rate:number; avg_event_duration_ms:number; errors_by_type:{type:string;count:number}[]; slowest_tools:{name:string;calls:number;avg_duration_ms:number;max_duration_ms:number}[] };
 type Event = { event_id: string; event_type: string; name: string; timestamp: string; status: string; input?: unknown; output?: unknown; error?: Record<string,string> | null; duration_ms?: number | null; metadata?: Record<string,unknown> };
 type TraceDetail = Trace & { events: Event[] };
 const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
@@ -11,6 +12,7 @@ const shortId = (id:string) => id.length > 18 ? id.slice(0,8)+"…"+id.slice(-5)
 
 export default function App() {
   const [traces,setTraces] = useState<Trace[]>([]);
+  const [analytics,setAnalytics] = useState<Analytics | null>(null);
   const [selected,setSelected] = useState<TraceDetail | null>(null);
   const [query,setQuery] = useState("");
   const [filter,setFilter] = useState("all");
@@ -19,7 +21,7 @@ export default function App() {
   const [refreshing,setRefreshing] = useState(false);
   const load = async () => {
     setRefreshing(true); setError("");
-    try { const r=await fetch(`${API}/api/v1/traces?limit=200`); if(!r.ok) throw new Error(`API returned ${r.status}`); const data:Trace[]=await r.json(); setTraces(data); if(selected) { const s=data.find(t=>t.trace_id===selected.trace_id); if(s) await openTrace(s); } }
+    try { const [r,a]=await Promise.all([fetch(`${API}/api/v1/traces?limit=200`),fetch(`${API}/api/v1/analytics/summary?limit=200`)]); if(!r.ok) throw new Error(`API returned ${r.status}`); const data:Trace[]=await r.json(); setTraces(data); if(a.ok) setAnalytics(await a.json()); if(selected) { const s=data.find(t=>t.trace_id===selected.trace_id); if(s) await openTrace(s); } }
     catch(e) { setError(e instanceof Error ? e.message : "Could not reach the API"); }
     finally { setLoading(false); setRefreshing(false); }
   };
@@ -51,6 +53,31 @@ export default function App() {
           <Stat icon={<Check/>} label="SUCCESSFUL RUNS" value={String(success)} note={traces.length? `${Math.round(success/traces.length*100)}% success rate`:"No runs yet"} trend="HEALTHY" />
           <Stat icon={<AlertCircle/>} label="FAILED RUNS" value={String(failed)} note="Runs needing attention" trend={failed?"INVESTIGATE":"CLEAR"} warn={!!failed}/>
         </div>
+        <section className="analytics-grid">
+          <div className="panel chart-panel">
+            <div className="panel-head"><div><div className="panel-kicker">RUN DISTRIBUTION</div><h2>Execution health</h2></div><span className="chart-caption">LAST 200 TRACES</span></div>
+            <div className="health-chart">
+              <div className="donut" style={{"--success": `${analytics?.success_rate ?? 0}%`, "--failed": `${analytics?.failure_rate ?? 0}%`} as React.CSSProperties}>
+                <div className="donut-center"><strong>{analytics?.success_rate ?? 0}%</strong><span>SUCCESS</span></div>
+              </div>
+              <div className="legend">
+                <div><i className="legend-success"/><span>Successful</span><b>{analytics?.successful_traces ?? 0}</b></div>
+                <div><i className="legend-failed"/><span>Failed</span><b>{analytics?.failed_traces ?? 0}</b></div>
+                <div><i className="legend-running"/><span>Running</span><b>{analytics?.running_traces ?? 0}</b></div>
+                <small>{analytics?.total_traces ?? traces.length} recorded executions</small>
+              </div>
+            </div>
+          </div>
+          <div className="panel chart-panel">
+            <div className="panel-head"><div><div className="panel-kicker">PERFORMANCE</div><h2>Tool latency</h2></div><span className="chart-caption">AVERAGE DURATION · MS</span></div>
+            <div className="latency-chart">
+              {(analytics?.slowest_tools ?? []).length ? (analytics?.slowest_tools ?? []).slice(0,5).map(tool => {
+                const peak=Math.max(1,...(analytics?.slowest_tools ?? []).map(t=>t.avg_duration_ms));
+                return <div className="latency-row" key={tool.name}><div className="latency-label"><span>{tool.name}</span><b>{tool.avg_duration_ms.toFixed(1)} ms</b></div><div className="latency-track"><i style={{width:`${Math.max(3,tool.avg_duration_ms/peak*100)}%`}}/></div><small>{tool.calls} calls · max {tool.max_duration_ms.toFixed(1)} ms</small></div>;
+              }) : <div className="chart-empty">Tool timing data will appear when traces include timed tool calls.</div>}
+            </div>
+          </div>
+        </section>
         <div className="content-grid">
           <section className="panel traces-panel"><div className="panel-head"><div><div className="panel-kicker">RECENT ACTIVITY</div><h2>Trace explorer</h2></div><div className="panel-count">{filtered.length} RUNS <span>·</span> LAST 200</div></div>
             <div className="toolbar"><div className="search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search traces or IDs…"/><kbd>⌘ K</kbd></div><div className="filter-wrap"><Filter size={14}/><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All statuses</option><option value="success">Success</option><option value="error">Failed</option><option value="running">Running</option></select></div></div>

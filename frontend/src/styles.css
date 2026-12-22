@@ -92,3 +92,31 @@ tbody tr:hover, tbody tr.selected { background: #303637; }
 @media (prefers-reduced-motion: no-preference) {
   .panel, .stat-card, .nav-item, .icon-button { transition: background-color .18s ease, border-color .18s ease; }
 }
+
+/* Analytics visualizations */
+.analytics-grid{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.4fr);gap:14px;margin:0 0 17px}
+.chart-panel{min-height:245px}
+.chart-caption{font:8px 'DM Mono';letter-spacing:.8px;color:#929b95}
+.health-chart{display:flex;align-items:center;gap:28px;padding:22px 25px;min-height:166px}
+.donut{width:128px;height:128px;flex:none;border-radius:50%;background:conic-gradient(#a9b8aa 0 var(--success),#bd887d var(--success) calc(var(--success) + var(--failed)),#777f79 calc(var(--success) + var(--failed)) 100%);position:relative;display:grid;place-items:center}
+.donut:before{content:"";position:absolute;inset:12px;background:#222628;border-radius:50%}
+.donut-center{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px}
+.donut-center strong{font:600 25px 'Bookman Old Style','URW Bookman',Georgia,serif;color:#eeeae1}
+.donut-center span{font:8px 'DM Mono';letter-spacing:1px;color:#929b95}
+.legend{display:flex;flex-direction:column;gap:11px;min-width:130px;flex:1}
+.legend>div{display:grid;grid-template-columns:9px 1fr auto;align-items:center;gap:8px;font-size:10px;color:#c8cec7}
+.legend>div b{font:10px 'DM Mono';color:#e6e7df}
+.legend i{width:8px;height:8px;border-radius:2px}
+.legend-success{background:#a9b8aa}.legend-failed{background:#bd887d}.legend-running{background:#777f79}
+.legend small{font:8px 'DM Mono';color:#929b95;margin-top:3px}
+.latency-chart{padding:18px 20px;display:flex;flex-direction:column;gap:13px}
+.latency-row{display:flex;flex-direction:column;gap:6px}
+.latency-label{display:flex;justify-content:space-between;gap:12px;font-size:10px;color:#d7d9d1}
+.latency-label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.latency-label b{font:9px 'DM Mono';color:#c3cec4;white-space:nowrap}
+.latency-track{height:7px;border-radius:10px;background:#343b39;overflow:hidden}
+.latency-track i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#879b8c,#b6c1b2)}
+.latency-row small{font:8px 'DM Mono';color:#8f9992}
+.chart-empty{font-size:10px;color:#929b95;padding:28px 5px;line-height:1.6}
+@media(max-width:900px){.analytics-grid{grid-template-columns:1fr}.health-chart{justify-content:flex-start}}
+@media(max-width:520px){.health-chart{gap:18px;padding:18px}.donut{width:108px;height:108px}}
