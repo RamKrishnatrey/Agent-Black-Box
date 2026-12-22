@@ -1,0 +1,9 @@
+---
+description: Agent Black Box observability guidance for instrumenting this codebase
+alwaysApply: false
+---
+
+When asked to add or debug Agent Black Box, follow the portable guide:
+https://github.com/RamKrishnatrey/Agent-Black-Box/blob/main/skills/agent-black-box/SKILL.md
+
+Inspect the actual repository and SDK before editing. Instrument only explicitly exposed application activity. Keep payload capture off, preserve behavior, add tests, and state coverage limits. Never claim access to private consumer-app chats or hidden reasoning.

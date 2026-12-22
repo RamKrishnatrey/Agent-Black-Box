@@ -11,21 +11,30 @@ Agent Black Box combines a local dashboard, Python SDK, provider adapters, and a
 - OpenAI Chat Completions, Anthropic Messages, and Google Gemini provider adapters.
 - Explicit sync/async capability instrumentation for skills, MCP tools, connectors, and custom tools.
 - Privacy-first gateway telemetry: request/response content and provider credentials are excluded from stored traces.
-- **Agent Black Box Claude Code skill**: a reusable skill that helps Claude Code instrument a developer's own agent project with Black Box.
+- **Portable Agent Black Box skill** with setup adapters for Codex, Claude Code, Cursor, and GitHub Copilot, plus a generic guide for other coding assistants.
 
-## Use the Claude Code skill
+## Install the skill into any coding project (Windows)
 
-Copy `skills/agent-black-box/` into your project's `.claude/skills/agent-black-box/` directory. Claude Code can then use the skill when you ask it to instrument or debug Agent Black Box observability.
+From the Agent Black Box repository root, run the installer and point it at the project you want the coding assistant to instrument:
 
 ```powershell
-# Run from the root of the agent project you want to instrument.
-New-Item -ItemType Directory -Force .claude/skills/agent-black-box | Out-Null
-Copy-Item -Recurse -Force C:\path\to\Agent-Black-Box\skills\agent-black-box\* .claude\skills\agent-black-box\
+.\skills\agent-black-box\install.ps1 -Target "C:\path\to\your-agent-project" -For all
 ```
 
-Then ask Claude Code: `Use the agent-black-box skill to instrument this project.`
+Choose one adapter if preferred: `codex`, `claude`, `cursor`, `copilot`, or `generic`.
 
-The skill is an instruction package for Claude Code; it edits the target application's code to add explicit instrumentation. It does **not** silently monitor Claude Code, Claude Desktop, ChatGPT, or Gemini sessions, and it cannot access hidden model reasoning.
+The installer adds:
+- Codex: `.agents/skills/agent-black-box/SKILL.md`
+- Claude Code: `.claude/skills/agent-black-box/SKILL.md`
+- Cursor: `.cursor/rules/agent-black-box.mdc`
+- GitHub Copilot: `.github/instructions/agent-black-box.instructions.md`
+- Generic: `AGENT_BLACK_BOX.md`, a portable guide to attach/reference in other assistants.
+
+Then ask your coding assistant: **"Use the Agent Black Box skill to instrument this project."**
+
+For assistants without a native skill/rules format, provide `AGENT_BLACK_BOX.md` as project context or paste its instructions into the assistant. Native auto-discovery varies by product and version; no single file can guarantee automatic loading in every coding agent.
+
+The skill instruments the developer's own application code. It does **not** silently monitor private ChatGPT, Claude, Gemini, or other consumer-app sessions, and cannot access hidden model reasoning.
 
 ## Run locally (Windows PowerShell)
 ```powershell

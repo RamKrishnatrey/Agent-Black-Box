@@ -1,115 +1,79 @@
 ---
 name: agent-black-box
-description: Instrument an AI agent project with Agent Black Box so model calls, tools, skills, MCP tools, connectors, latency, errors, and trace metadata appear in its local observability dashboard. Use when a developer asks to add, configure, debug, or verify Agent Black Box observability in a codebase.
+description: Add, configure, debug, or verify privacy-first Agent Black Box observability in the current codebase. Use for instrumenting AI model calls, agent runs, tools, skills, MCP tools, connectors, latency, errors, and traces.
 ---
 
-# Agent Black Box — Agent Instrumentation Skill
+# Agent Black Box — Portable Agent Skill
 
-Use this skill to add **explicit, privacy-first observability** to the current project.
+You are helping the developer instrument **their own application code** with Agent Black Box. Follow this guide regardless of which coding assistant or IDE hosts you.
 
-## What this skill does
+## Mission
 
-- Detects the project's language, agent framework, model provider, and tool execution points.
-- Adds the Agent Black Box Python SDK or documents the equivalent integration point.
-- Instruments model calls using the supported OpenAI, Anthropic, or Gemini adapter when the code uses that provider.
-- Instruments actual skill, MCP tool, connector, and custom tool execution using `CapabilityInstrumentor`.
-- Groups related model/tool events under a trace where the host application exposes a natural execution boundary.
-- Verifies that traces reach the developer's local Black Box API.
+Make observable agent execution visible in the developer's local Agent Black Box dashboard:
+- logical agent runs and nested steps where the SDK supports them;
+- provider/model calls (only supported endpoints and modes);
+- actual skill, MCP tool, connector, and custom tool invocations;
+- success/failure, duration, retries, and token usage when available;
+- safe, useful metadata.
 
-## Important boundary
+## Hard boundaries
 
-A skill is an instruction package, **not a background monitor or runtime hook**. Installing this skill does not grant access to private ChatGPT, Claude Desktop, Gemini, or other app sessions. It can modify the user's own agent application so that the application explicitly reports supported events to Black Box.
+- This is a coding workflow, not a background monitor.
+- Do not claim to see private ChatGPT, Claude, Gemini, Copilot, or other consumer-app conversations or hidden reasoning.
+- Instrument only the developer's own code and runtime interfaces that are explicitly exposed.
+- Never capture prompts, completions, tool arguments/results, secrets, API keys, personal data, or file contents by default.
+- Never put credentials in source code, trace metadata, logs, or commits.
+- Do not change providers or route traffic through the Black Box gateway unless explicitly requested.
+- Preserve application behavior. Record errors and re-raise them.
+- If telemetry delivery fails, do not silently convert a successful business operation into a failure; explain and handle telemetry errors separately.
+- Do not invent token counts, cost, quality scores, parent-child relationships, or adapter coverage.
 
-Never claim to observe hidden model reasoning, private consumer-app conversations, or activity that the host runtime does not expose. Record only observable events and metadata.
+## Required workflow
 
-## Workflow
+1. Inspect the repository, entry points, provider SDKs, agent loop, tool/skill registry, MCP integration, async paths, tests, package manager, and existing telemetry.
+2. Explain a concise implementation plan before broad edits. Preserve existing behavior and credentials.
+3. Read the actual SDK source and tests in the installed Agent Black Box version. Do not assume a method or provider endpoint exists.
+4. Use the least invasive integration:
+   - OpenAI: `blackbox.integrations.OpenAIInstrumentor` where its supported API matches.
+   - Anthropic: `blackbox.integrations.AnthropicInstrumentor` where its supported API matches.
+   - Gemini: `blackbox.integrations.GeminiInstrumentor` where its supported API matches.
+   - Skills/tools/MCP/connectors: `blackbox.integrations.CapabilityInstrumentor`.
+   - Other providers/frameworks: explicit custom instrumentation using the SDK's public TraceRecorder API; otherwise document the unsupported surface.
+5. Create one trace per logical agent run. Attach model and capability events to that run where the SDK supports it.
+6. Instrument actual execution functions, not only tool descriptions or registration metadata.
+7. Keep payload capture disabled. Prefer provider/model IDs, capability names/types, status, duration, retry counts, and usage counters.
+8. Add tests for success, exceptions, async behavior where relevant, and payload redaction.
+9. Run the relevant tests. If the local backend is available at `BLACKBOX_API_URL` (default `http://127.0.0.1:8000`), send a safe test trace and verify it in the dashboard.
+10. Report exactly what is instrumented, what is not visible, privacy defaults, tests, and run commands.
 
-1. Inspect the repository before editing. Identify the entry point, provider SDK, agent loop, tool registry, async boundaries, tests, dependency manager, and existing telemetry.
-2. Ask before making broad or destructive changes. Preserve existing behavior and provider credentials.
-3. Prefer the smallest integration that fits the real architecture:
-   - OpenAI SDK: `blackbox.integrations.OpenAIInstrumentor`.
-   - Anthropic SDK: `blackbox.integrations.AnthropicInstrumentor`.
-   - Gemini SDK: `blackbox.integrations.GeminiInstrumentor`.
-   - Skills, MCP tools, connectors, and custom tools: `blackbox.integrations.CapabilityInstrumentor`.
-4. Do not route provider traffic through the Black Box gateway unless the developer explicitly chooses gateway routing. SDK instrumentation is often less invasive.
-5. Create one `TraceRecorder` per logical agent run. Instrument model calls and each actual capability invocation on that trace. Finish and send the trace even when the run fails, using `try/finally` or equivalent.
-6. Keep payload capture disabled by default. Do not record prompts, completions, tool arguments, tool results, secrets, API keys, personal data, or file contents unless the developer explicitly opts in for a specific safe field. Prefer allowlisted metadata and counts.
-7. Preserve exception behavior: record the failure, then re-raise it. Telemetry transport failures should not silently alter the agent's business result; handle them separately and explain the tradeoff.
-8. Add or update tests for successful calls, failures, async calls where relevant, and payload redaction.
-9. Verify the local API is reachable at `http://127.0.0.1:8000` (or the configured `BLACKBOX_API_URL`). Run the project's tests and a minimal instrumented example.
-10. Summarize changed files, event coverage, privacy behavior, limitations, and exact run commands.
+## SDK guidance
 
-## SDK usage patterns
+The repository currently contains the SDK under `sdk/`. Use the repository's documented installation method. Do not invent a PyPI package/version or assume this SDK is already published.
 
-The SDK lives in this repository under `sdk/`. For a local checkout, install it in editable mode from the repository root if packaging is configured; otherwise use the repository's documented SDK import path and setup. Do not invent a published package version.
-
-### Trace lifecycle
-
-```python
-from blackbox import BlackBoxClient, TraceRecorder
-
-trace = TraceRecorder("customer-support-agent")
-try:
-    # Run the existing agent workflow here.
-    pass
-except Exception as exc:
-    trace.finish(error=exc)
-    raise
-else:
-    trace.finish()
-finally:
-    BlackBoxClient().send_trace(trace)
-```
-
-Check the actual `TraceRecorder.finish` signature before copying this pattern; adapt to the SDK version in the checked-out repository. Ensure sending the trace does not mask the original exception.
-
-### Capability instrumentation
+Capability instrumentation concept (confirm exact signature in the checked-out SDK before use):
 
 ```python
 from blackbox.integrations import CapabilityInstrumentor
 
-observe = CapabilityInstrumentor(trace)  # capture_payloads defaults to False
+observe = CapabilityInstrumentor(trace)  # payload capture should remain off
 result = observe.call(
-    search_documents,
+    actual_tool_function,
     name="knowledge.search",
-    capability_type="tool",  # use "skill", "mcp_tool", or "connector" when accurate
+    capability_type="tool",  # skill, mcp_tool, connector, or tool
     provider="internal-search",
     kwargs={"query": query},
 )
 ```
 
-For async capabilities use `await observe.call_async(...)`. Wrap the actual function that executes the capability, not merely its declaration or description.
-
-### Provider instrumentation
-
-Read the exact adapter source and tests before editing. Adapters may wrap specific API methods and may not cover every endpoint, streaming mode, or framework. Do not imply universal coverage. Keep provider API keys in the provider's normal environment/configuration; never pass them as trace metadata.
-
-## Trace design
-
-Use stable, descriptive names. Add safe metadata such as:
-- provider and model identifier;
-- capability type and capability name;
-- agent/workflow name and non-sensitive version;
-- status, duration, retry count, and token usage when the provider exposes it;
-- correlation/parent identifiers only when supported by the SDK.
-
-Do not fabricate token counts, quality scores, cost, or nested parent-child relationships. Distinguish a stored trace from replaying a model/tool call.
-
-## Local verification
-
-- Start the Black Box backend using the repository's documented command.
-- Run the instrumented agent once.
-- Confirm the trace appears in the dashboard and inspect provider/model/capability labels.
-- Confirm prompt/response and tool payloads are absent when payload capture is disabled.
-- Run the full existing test suite and frontend build if frontend files changed.
-
-If the local backend is unavailable, explain that instrumentation code was added but end-to-end delivery has not been verified.
+For async functions use the SDK's supported async wrapper. Check the actual `TraceRecorder.finish`, client send method, and provider adapter signatures before writing lifecycle code.
 
 ## Completion report
 
-Report:
-1. Which model calls and capabilities are instrumented.
-2. Which activity remains invisible and why.
-3. Whether payload capture is off (default) or explicitly enabled.
-4. Tests run and their results.
-5. How to start the local dashboard and execute the instrumented agent.
+- Agent run boundaries instrumented.
+- Providers, endpoints, and streaming modes instrumented (be precise).
+- Skills, MCP tools, connectors, and custom tools instrumented.
+- Errors, durations, token usage and retries captured where available.
+- Payload capture state and redaction behavior.
+- Tests executed and results.
+- Exact local verification steps.
+- Known blind spots and unsupported APIs.
