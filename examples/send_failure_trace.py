@@ -5,6 +5,7 @@ This is a controlled local demo. It does not call an external service.
 
 from pathlib import Path
 import sys
+from time import sleep
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "sdk"))
 
@@ -12,7 +13,8 @@ from blackbox import BlackBoxClient, TraceRecorder
 
 
 def unavailable_tool() -> dict[str, str]:
-    raise TimeoutError("Demo tool timed out after 2 seconds")
+    sleep(0.25)  # Simulate measurable time spent before the timeout.
+    raise TimeoutError("Demo tool timed out after 250 ms")
 
 
 def main() -> None:
@@ -22,7 +24,7 @@ def main() -> None:
             "tool.called",
             name="unavailable_tool",
             function=unavailable_tool,
-            input={"tool": "unavailable_tool", "timeout_seconds": 2},
+            input={"tool": "unavailable_tool", "timeout_seconds": 0.25},
             metadata={"tool_kind": "local_demo", "simulated": True},
         )
     except TimeoutError:
