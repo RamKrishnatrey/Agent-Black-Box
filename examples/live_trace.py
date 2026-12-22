@@ -1,6 +1,10 @@
 """Demonstrate near-live trace updates using local snapshots."""
 from __future__ import annotations
+from pathlib import Path
+import sys
 import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "sdk"))
 from blackbox import BlackBoxClient, TraceRecorder
 
 def main() -> None:
