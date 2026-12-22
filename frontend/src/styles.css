@@ -120,3 +120,9 @@ tbody tr:hover, tbody tr.selected { background: #303637; }
 .chart-empty{font-size:10px;color:#929b95;padding:28px 5px;line-height:1.6}
 @media(max-width:900px){.analytics-grid{grid-template-columns:1fr}.health-chart{justify-content:flex-start}}
 @media(max-width:520px){.health-chart{gap:18px;padding:18px}.donut{width:108px;height:108px}}
+
+
+/* Explicit capability metadata in the event timeline */
+.event-tags{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:8px}
+.capability-tag{display:inline-flex;align-items:center;border:1px solid #66786c;background:#343f38;color:#d5e0d5;border-radius:4px;padding:3px 6px;font:8px 'DM Mono';text-transform:uppercase;letter-spacing:.45px}
+.event-provider{font:8px 'DM Mono';color:#aeb8af;border:1px solid #48514b;border-radius:4px;padding:3px 6px}
