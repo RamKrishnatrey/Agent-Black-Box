@@ -27,14 +27,31 @@ def initialize_database() -> None:
             )
         """)
 
+def _trace_values(payload: dict[str, Any]) -> tuple:
+    return (payload["trace_id"], payload["name"], payload["started_at"],
+            payload.get("finished_at"), payload["status"],
+            json.dumps(payload, ensure_ascii=False))
+
 def save_trace(payload: dict[str, Any]) -> None:
     with get_connection() as connection:
         connection.execute("""
             INSERT INTO traces (trace_id, name, started_at, finished_at, status, payload_json)
             VALUES (?, ?, ?, ?, ?, ?)
-        """, (payload["trace_id"], payload["name"], payload["started_at"],
-              payload.get("finished_at"), payload["status"],
-              json.dumps(payload, ensure_ascii=False)))
+        """, _trace_values(payload))
+
+def upsert_trace_snapshot(payload: dict[str, Any]) -> None:
+    """Insert or replace the latest full snapshot of a running trace."""
+    with get_connection() as connection:
+        connection.execute("""
+            INSERT INTO traces (trace_id, name, started_at, finished_at, status, payload_json)
+            VALUES (?, ?, ?, ?, ?, ?)
+            ON CONFLICT(trace_id) DO UPDATE SET
+                name=excluded.name,
+                started_at=excluded.started_at,
+                finished_at=excluded.finished_at,
+                status=excluded.status,
+                payload_json=excluded.payload_json
+        """, _trace_values(payload))
 
 def list_traces(limit: int = 50) -> list[dict[str, Any]]:
     with get_connection() as connection:

@@ -1,6 +1,6 @@
 """Versioned trace ingestion, retrieval, and analytics routes."""
 from fastapi import APIRouter, HTTPException, Query, status
-from app.core.database import get_trace, list_traces, save_trace
+from app.core.database import get_trace, list_traces, save_trace, upsert_trace_snapshot
 from app.models.trace import TraceIn, TraceSummary
 from app.services.analytics import summarize_traces
 
@@ -21,6 +21,14 @@ def ingest_trace(trace: TraceIn) -> dict[str, str]:
         raise
     return {"status": "stored", "trace_id": trace.trace_id}
 
+@router.put("/traces/{trace_id}/snapshot")
+def ingest_trace_snapshot(trace_id: str, trace: TraceIn) -> dict[str, str | int]:
+    """Upsert a complete snapshot so running traces become visible incrementally."""
+    if trace_id != trace.trace_id:
+        raise HTTPException(status_code=400, detail="Path trace_id must match payload trace_id.")
+    upsert_trace_snapshot(trace.model_dump(mode="json"))
+    return {"status": "snapshot_updated", "trace_id": trace_id, "event_count": len(trace.events)}
+
 @router.get("/traces", response_model=list[TraceSummary])
 def read_traces(limit: int = Query(default=50, ge=1, le=200)) -> list[dict]:
     return list_traces(limit)
@@ -33,13 +41,9 @@ def read_trace(trace_id: str) -> dict:
     return trace
 
 @router.get("/analytics/summary")
-def read_analytics_summary(
-    limit: int = Query(default=200, ge=1, le=200)
-) -> dict:
+def read_analytics_summary(limit: int = Query(default=200, ge=1, le=200)) -> dict:
     """Summarize the most recent traces stored locally."""
     summaries = list_traces(limit)
-    traces = [
-        trace for summary in summaries
-        if (trace := get_trace(summary["trace_id"])) is not None
-    ]
+    traces = [trace for summary in summaries
+              if (trace := get_trace(summary["trace_id"])) is not None]
     return summarize_traces(traces)
