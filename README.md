@@ -15,6 +15,7 @@ It does **not** secretly inspect conversations, read arbitrary AI applications, 
 - **Observer:** inspect agent runs, model calls, tool calls, timelines, errors, and performance.
 - **Analyzer:** understand latency, reliability, token usage, and estimated costs.
 - **Comparator:** compare two models, agents, or versions on equivalent tasks using recorded measurements and user-defined evaluations.
+- **Integration visibility:** show which tools, skills, MCP servers, and connectors an instrumented agent invokes, how often, how long they take, and whether they fail.
 
 ## Current implementation
 
@@ -25,7 +26,7 @@ It does **not** secretly inspect conversations, read arbitrary AI applications, 
 - React dashboard for trace exploration, event payloads, execution health, and tool latency analytics.
 - Demo scripts for successful and failing traces.
 
-Provider-specific adapters, a polished installer, and GPT/Claude/MCP integrations are planned; they are not yet implemented.
+Provider-specific adapters, skill/MCP/connector visibility, a polished installer, and GPT/Claude integrations are planned; they are not yet implemented.
 
 ## How the product is intended to work
 

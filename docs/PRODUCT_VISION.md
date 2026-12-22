@@ -19,9 +19,21 @@ The product is not a universal background spy. It cannot automatically see arbit
 - Success/failure rates and error categories.
 - Token counts and estimated cost when provider usage data is available.
 - Tool usage and bottleneck analysis.
+- Skill, MCP server/tool, and connector usage visibility: names/IDs, invocation counts, duration, outcomes, and associated agent runs.
 - Clear distinction between measured, provider-reported, and estimated metrics.
 
-### 3. Comparator
+### 3. Integration and capability visibility
+
+Show which external capabilities an instrumented agent actually uses:
+- Skills invoked (where the host/integration exposes skill identity).
+- MCP servers and individual MCP tools invoked.
+- Connectors or integrations used (for example, a provider/API connector).
+- Invocation count, duration, success/failure, retries, and the trace/run that triggered each call.
+- Optional input/output summaries subject to user-configured capture and redaction.
+
+Represent these as normalized events with a capability type such as `skill`, `mcp_tool`, `connector`, or `tool`, plus a stable name/ID and provider/server metadata where available. Do not imply that Black Box can see hidden or uninstrumented activity: each host or agent must explicitly expose or emit these events.
+
+### 4. Comparator
 - Compare two agents/models on the same task or evaluation set.
 - Compare versions of one agent over time.
 - Side-by-side latency, token usage, cost, tool calls, failures, and evaluator scores.
@@ -51,7 +63,8 @@ Build a provider-neutral event schema first. Then implement adapters incremental
 - OpenAI API integration.
 - Anthropic API integration.
 - Google Gemini integration.
-- MCP server/tool instrumentation.
+- MCP server/tool instrumentation and usage visibility.
+- Skill and connector invocation events where supported by the host platform.
 - Other providers and frameworks based on demand.
 
 GPT and Claude assistant integrations should be treated as explicit connectors/actions that can query or submit authorized telemetry. A custom GPT or Claude integration cannot automatically inspect all of its host application's activity.
@@ -85,4 +98,4 @@ GPT and Claude assistant integrations should be treated as explicit connectors/a
 
 ## Immediate next engineering task
 
-Define and test the provider-neutral event schema. It should represent agent identity, provider, model, operation type, timestamps, duration, status, token usage, cost metadata, and safely captured payloads without requiring any one provider.
+Define and test the provider-neutral event schema. It should represent agent identity, provider, model, operation type, capability type (skill/MCP tool/connector/general tool), capability name/ID, timestamps, duration, status, token usage, cost metadata, and safely captured payloads without requiring any one provider.
