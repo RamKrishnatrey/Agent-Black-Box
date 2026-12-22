@@ -9,7 +9,7 @@ It does **not** inspect or expose hidden model reasoning or private chain-of-tho
 ## Current features
 
 - Python SDK for creating traces and recording events.
-- `TraceRecorder.capture()` to wrap a real callable and automatically record its input, output, errors, and execution duration.
+- `TraceRecorder.capture()` wraps a callable and records its input, output, exceptions, and execution duration.
 - FastAPI backend for trace ingestion and retrieval.
 - SQLite persistence for locally stored traces.
 - HTTP client that sends SDK traces to the backend.
@@ -29,7 +29,7 @@ py -m uvicorn app.main:app --app-dir backend --reload
 
 Keep the backend terminal running. Open http://127.0.0.1:8000/docs to inspect the API.
 
-## Send a captured tool-call trace
+## Send a successful demo trace
 
 Open a **second** PowerShell terminal:
 
@@ -40,7 +40,15 @@ git pull origin main
 py examples/send_trace.py
 ```
 
-The example runs a local demonstration function, measures its execution time, records the input/output, and sends the trace to the API. It is a local demo function, not a live external search integration. Each run generates a fresh trace ID.
+This runs a local demonstration function, measures its execution time, records input/output, and sends the trace to the API. It is a local demo function, not a live external search integration. Each run generates a fresh trace ID.
+
+## Send a controlled failure trace
+
+```powershell
+py examples/send_failure_trace.py
+```
+
+This deliberately raises a local `TimeoutError`, records the error and duration, marks the trace as failed, and sends it to the API. In the dashboard, choose **Failures** to inspect it.
 
 ## Run tests
 
