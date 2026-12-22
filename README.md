@@ -20,13 +20,14 @@ It does **not** secretly inspect conversations, read arbitrary AI applications, 
 ## Current implementation
 
 - Python SDK for creating traces and recording events.
+- SDK event metadata for capability type, provider, and model identity.
 - FastAPI backend for trace ingestion and retrieval.
 - SQLite persistence for locally stored traces.
 - HTTP client for sending SDK traces to the backend.
 - React dashboard for trace exploration, event payloads, execution health, and tool latency analytics.
-- Demo scripts for successful and failing traces.
+- Demo scripts for successful, failing, and capability-tagged traces.
 
-Provider-specific adapters, skill/MCP/connector visibility, a polished installer, and GPT/Claude integrations are planned; they are not yet implemented.
+Provider-specific adapters, richer skill/MCP/connector dashboards, a polished installer, and GPT/Claude integrations are planned; they are not yet implemented.
 
 ## How the product is intended to work
 
@@ -76,9 +77,10 @@ In another terminal from the repository root:
 .\\.venv\\Scripts\\Activate.ps1
 py examples/send_trace.py
 py examples/send_failure_trace.py
+py examples/send_capability_trace.py
 ```
 
-These examples generate local demonstration events. They do not call GPT, Claude, or another hosted model.
+The capability example demonstrates explicit skill, MCP tool, connector, and model metadata using local stand-ins. It does not call GPT, Claude, Gemini, or external MCP servers.
 
 ## Run tests
 
