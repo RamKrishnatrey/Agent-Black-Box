@@ -1,48 +1,23 @@
 # Project Plan
 
-## Goal
+## Product goal
 
-Build a developer tool that records and explains the observable execution of AI agents. Developers should be able to inspect what ran, which tools were called, what data was captured, where failures occurred, and how long operations took.
+Build a flight recorder and observability platform for AI agents. Capture explicitly surfaced application events so developers can inspect execution timelines, tool calls, inputs/outputs, failures, retries, durations, and optional token/cost metadata.
 
-## MVP scope
+The product records application-provided events only. It does not reveal hidden model reasoning or private chain-of-thought.
 
-- A trace groups events from one agent run.
-- Events include IDs, timestamps, names, status, optional duration, input/output, errors, and metadata.
-- A Python SDK records events explicitly emitted by the application.
-- A FastAPI service ingests and retrieves traces.
-- SQLite supports local development.
-- A deterministic sample agent demonstrates the workflow.
+## Current foundation
 
-## Initial event types
+- Python SDK: TraceRecorder and TraceEvent.
+- FastAPI ingestion and retrieval API.
+- SQLite persistence.
+- SDK HTTP client for submitting completed traces.
+- Runnable local integration example.
 
-`trace.started`, `step.started`, `tool.called`, `step.completed`, `step.failed`, `trace.completed`, `trace.failed`.
+## Next milestones
 
-## Milestones
-
-### Foundation
-- [ ] Define versioned Pydantic event and trace models.
-- [ ] Implement SQLite persistence.
-- [ ] Add health, ingestion, and read endpoints.
-- [ ] Add Python SDK and sample agent.
-- [ ] Add tests.
-
-### Dashboard
-- [ ] Trace list and trace detail pages.
-- [ ] Chronological event timeline.
-- [ ] Event inspector for structured input/output.
-- [ ] Clear error and duration presentation.
-
-### Reliability
-- [ ] Configurable redaction rules.
-- [ ] Filtering and search.
-- [ ] Replay stored events without executing tools.
-- [ ] Clearly distinguish event replay from a genuine external rerun.
-
-### Analytics
-- [ ] Duration and failure summaries.
-- [ ] Token/cost metadata when supplied.
-- [ ] Optional framework integrations.
-
-## Safety and quality
-
-Use UTC timestamps, validate payload sizes and types, avoid storing secrets by default, bound arbitrary data, and test malformed payloads and duplicate IDs. This platform observes application events; it does not inspect or expose hidden model reasoning.
+1. Add integration tests against a temporary SQLite database.
+2. Build trace detail and event timeline endpoints/UI.
+3. Add filtering and failure/cost analytics.
+4. Design replay of stored event sequences, clearly distinguishing stored-event playback from re-executing external tools or models.
+5. Add authentication, redaction, retention, and deployment controls before any hosted/public use.
