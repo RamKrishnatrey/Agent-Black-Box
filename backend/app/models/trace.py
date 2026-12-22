@@ -3,6 +3,8 @@ from datetime import datetime
 from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
+CapabilityType = Literal["skill", "mcp_tool", "connector", "tool", "model"]
+
 class TraceEventIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     event_id: str
@@ -16,6 +18,9 @@ class TraceEventIn(BaseModel):
     error: dict[str, str] | None = None
     duration_ms: float | None = Field(default=None, ge=0)
     metadata: dict[str, Any] = Field(default_factory=dict)
+    capability_type: CapabilityType | None = None
+    provider: str | None = Field(default=None, max_length=100)
+    model: str | None = Field(default=None, max_length=150)
 
 class TraceIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
