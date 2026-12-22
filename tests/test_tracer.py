@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from time import sleep
 
 import pytest
 
@@ -54,3 +55,43 @@ def test_trace_cannot_finish_twice() -> None:
     trace.finish()
     with pytest.raises(RuntimeError, match="already finished"):
         trace.finish()
+
+
+def test_capture_records_output_and_duration() -> None:
+    trace = TraceRecorder("capture demo")
+
+    def tool(query: str) -> dict[str, str]:
+        sleep(0.01)
+        return {"answer": query.upper()}
+
+    result = trace.capture(
+        "tool.called",
+        name="uppercase_tool",
+        function=tool,
+        args=("hello",),
+        input={"query": "hello"},
+    )
+
+    event = trace.events[-1]
+    assert result == {"answer": "HELLO"}
+    assert event.status == "success"
+    assert event.to_dict()["output"] == {"answer": "HELLO"}
+    assert event.duration_ms is not None and event.duration_ms >= 5
+
+
+def test_capture_records_and_reraises_errors() -> None:
+    trace = TraceRecorder("error demo")
+
+    def broken_tool() -> None:
+        raise ValueError("tool unavailable")
+
+    with pytest.raises(ValueError, match="tool unavailable"):
+        trace.capture("tool.called", name="broken_tool", function=broken_tool)
+
+    event = trace.events[-1]
+    assert event.status == "error"
+    assert event.to_dict()["error"] == {
+        "type": "ValueError",
+        "message": "tool unavailable",
+    }
+    assert event.duration_ms is not None

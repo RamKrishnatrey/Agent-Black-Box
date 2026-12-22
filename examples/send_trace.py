@@ -1,35 +1,38 @@
-"""Record a demo agent run and send it to a local Agent Black Box backend."""
+"""Capture a real local function call and send its trace to the local API."""
 
 from pathlib import Path
 import sys
-from time import perf_counter
+from time import sleep
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "sdk"))
 
 from blackbox import BlackBoxClient, TraceRecorder
 
 
+def demo_search(query: str) -> dict[str, str]:
+    """A local stand-in for a search tool; replace with your real tool function."""
+    sleep(0.025)  # Simulate measurable tool latency.
+    return {"result": f"Demo result for: {query}"}
+
+
 def main() -> None:
     trace = TraceRecorder("demo research agent")
-    started = perf_counter()
+    try:
+        result = trace.capture(
+            "tool.called",
+            name="demo_search",
+            function=demo_search,
+            args=("What is AI agent observability?",),
+            input={"query": "What is AI agent observability?"},
+            metadata={"tool_kind": "local_demo", "simulated": True},
+        )
+        print(f"Tool returned: {result}")
+        trace.finish()
+    except Exception:
+        trace.finish(status="error")
+        raise
 
-    # This is a simulated tool call. Replace it with your application's real
-    # tool invocation and explicitly record the observable input/output.
-    query = "What is AI agent observability?"
-    result = "Observability records events, tool calls, errors, and timings."
-
-    trace.record(
-        "tool.called",
-        name="demo_search",
-        input={"query": query},
-        output={"result": result},
-        duration_ms=(perf_counter() - started) * 1000,
-        metadata={"tool_kind": "simulated"},
-    )
-    trace.finish()
-
-    client = BlackBoxClient()
-    response = client.send_trace(trace)
+    response = BlackBoxClient().send_trace(trace)
     print("Trace sent successfully:")
     print(response)
 

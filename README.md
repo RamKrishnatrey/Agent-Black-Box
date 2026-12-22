@@ -9,9 +9,11 @@ It does **not** inspect or expose hidden model reasoning or private chain-of-tho
 ## Current features
 
 - Python SDK for creating traces and recording events.
+- `TraceRecorder.capture()` to wrap a real callable and automatically record its input, output, errors, and execution duration.
 - FastAPI backend for trace ingestion and retrieval.
 - SQLite persistence for locally stored traces.
 - HTTP client that sends SDK traces to the backend.
+- Dark dashboard for trace exploration and event payload inspection.
 
 ## Run locally (Windows PowerShell)
 
@@ -27,22 +29,18 @@ py -m uvicorn app.main:app --app-dir backend --reload
 
 Keep the backend terminal running. Open http://127.0.0.1:8000/docs to inspect the API.
 
-## Send your first SDK trace
+## Send a captured tool-call trace
 
-Open a **second** PowerShell terminal, activate the same environment, and run:
+Open a **second** PowerShell terminal:
 
 ```powershell
+cd C:\Users\Manish\Agent-Black-Box
 .\.venv\Scripts\Activate.ps1
+git pull origin main
 py examples/send_trace.py
 ```
 
-The example sends a simulated tool-call trace to the local API. A successful response looks like:
-
-```json
-{"status": "stored", "trace_id": "<generated-trace-id>"}
-```
-
-Then use `GET /api/v1/traces` in the API docs to retrieve it. Each run generates a fresh trace ID, so rerunning the example does not collide with an earlier trace.
+The example runs a local demonstration function, measures its execution time, records the input/output, and sends the trace to the API. It is a local demo function, not a live external search integration. Each run generates a fresh trace ID.
 
 ## Run tests
 
@@ -54,6 +52,7 @@ py -m pytest
 
 - `sdk/blackbox/`: Python tracing SDK and HTTP client.
 - `backend/app/`: FastAPI application and SQLite persistence.
+- `frontend/`: dark React dashboard.
 - `examples/`: runnable demonstrations.
 - `tests/`: SDK tests.
 
