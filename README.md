@@ -11,6 +11,21 @@ Agent Black Box combines a local dashboard, Python SDK, provider adapters, and a
 - OpenAI Chat Completions, Anthropic Messages, and Google Gemini provider adapters.
 - Explicit sync/async capability instrumentation for skills, MCP tools, connectors, and custom tools.
 - Privacy-first gateway telemetry: request/response content and provider credentials are excluded from stored traces.
+- **Agent Black Box Claude Code skill**: a reusable skill that helps Claude Code instrument a developer's own agent project with Black Box.
+
+## Use the Claude Code skill
+
+Copy `skills/agent-black-box/` into your project's `.claude/skills/agent-black-box/` directory. Claude Code can then use the skill when you ask it to instrument or debug Agent Black Box observability.
+
+```powershell
+# Run from the root of the agent project you want to instrument.
+New-Item -ItemType Directory -Force .claude/skills/agent-black-box | Out-Null
+Copy-Item -Recurse -Force C:\path\to\Agent-Black-Box\skills\agent-black-box\* .claude\skills\agent-black-box\
+```
+
+Then ask Claude Code: `Use the agent-black-box skill to instrument this project.`
+
+The skill is an instruction package for Claude Code; it edits the target application's code to add explicit instrumentation. It does **not** silently monitor Claude Code, Claude Desktop, ChatGPT, or Gemini sessions, and it cannot access hidden model reasoning.
 
 ## Run locally (Windows PowerShell)
 ```powershell
@@ -35,7 +50,7 @@ Open the Vite URL and choose **Model gateway** in the sidebar. The playground se
 - Custom: supply an OpenAI-compatible base URL and set `BLACKBOX_GATEWAY_API_KEY` in the backend environment when required.
 - The initial gateway is non-streaming and intended for local development only. Do not expose the unauthenticated API to the public internet.
 
-See [docs/GATEWAY.md](docs/GATEWAY.md) and [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
+See [docs/GATEWAY.md](docs/GATEWAY.md), [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md), and [skills/agent-black-box/SKILL.md](skills/agent-black-box/SKILL.md).
 
 ## Tests
 ```powershell
