@@ -1,3 +1,4 @@
+import "./styles.css";
 import { useEffect, useMemo, useState } from "react";
 import { Activity, AlertCircle, ArrowLeft, ArrowRight, Box, Check, ChevronDown, ChevronRight, Clock3, Command, Database, ExternalLink, Filter, Layers3, LoaderCircle, Play, RefreshCw, Search, Server, ShieldCheck, Terminal, Zap } from "lucide-react";
 
