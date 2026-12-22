@@ -1,8 +1,6 @@
 # Portable Agent Black Box skill
 
-The portable guide lives at `skills/agent-black-box/SKILL.md`. It defines the implementation workflow and safety/privacy boundaries independently of any coding assistant.
-
-## Supported setup adapters
+The shared guide is `skills/agent-black-box/SKILL.md`. Platform adapters install that guide locally.
 
 | Coding assistant | Project instruction location |
 |---|---|
@@ -10,10 +8,12 @@ The portable guide lives at `skills/agent-black-box/SKILL.md`. It defines the im
 | Claude Code | `.claude/skills/agent-black-box/SKILL.md` |
 | Cursor | `.cursor/rules/agent-black-box.mdc` |
 | GitHub Copilot | `.github/instructions/agent-black-box.instructions.md` |
-| Other assistants | `AGENT_BLACK_BOX.md` portable guide; attach/reference it in project context |
+| Other assistants | `AGENT_BLACK_BOX.md` as project context |
 
-Run `skills/agent-black-box/install.ps1 -Target "C:\path\to\project" -For all` from PowerShell to install all adapters into a project. Native discovery varies by assistant and version; for other products, attach the generic guide manually.
+Install from PowerShell: `skills/agent-black-box/install.ps1 -Target "C:\path\to\project" -For all`.
 
-## Scope and privacy
+The installer also copies a read-only scanner to `.agent-black-box/inspect_project.py`. It detects likely provider/framework markers from source and dependency manifests; it does not read .env files, credentials, or runtime payloads. Detection is advisory; the assistant must inspect actual call sites before editing.
 
-The skill modifies the developer's own application to report explicitly observable events. It does not provide invisible access to private ChatGPT, Claude Desktop, Gemini, Copilot, or other consumer-app sessions, and cannot read hidden model reasoning. Payload capture remains disabled by default.
+The skill guides the assistant to select a supported SDK adapter, add safe instrumentation and focused tests, then verify trace delivery if the local backend is available. It must report any step it could not complete and must not claim tests or verification without running them.
+
+The skill modifies the developer's own application code. It does not monitor private consumer-app sessions or hidden model reasoning. Payload capture stays disabled by default.
