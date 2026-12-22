@@ -27,7 +27,7 @@ It does **not** secretly inspect conversations, read arbitrary AI applications, 
 - React dashboard for trace exploration, event payloads, execution health, and tool latency analytics.
 - Demo scripts for successful, failing, and capability-tagged traces.
 
-Provider-specific adapters, richer skill/MCP/connector dashboards, a polished installer, and GPT/Claude integrations are planned; they are not yet implemented.
+An optional OpenAI Chat Completions instrumentor is now available. It records provider/model identity, latency, finish reasons, and token usage. Claude and Gemini adapters, richer capability analytics, a polished installer, and broader integrations remain planned.
 
 ## How the product is intended to work
 
@@ -81,6 +81,18 @@ py examples/send_capability_trace.py
 ```
 
 The capability example demonstrates explicit skill, MCP tool, connector, and model metadata using local stand-ins. It does not call GPT, Claude, Gemini, or external MCP servers.
+
+## Instrument an OpenAI call
+
+Install the optional provider SDK and set your key in the current PowerShell session:
+
+```powershell
+py -m pip install openai
+$env:OPENAI_API_KEY = "your-key"
+py examples/openai_chat_completion.py
+```
+
+Keep the Black Box backend running before executing the example. The OpenAI key is used only by the OpenAI client and is not sent to Black Box. Prompt and response text are excluded by default; the trace stores model identity, request size, latency, finish reason, and token usage. See [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) for the integration model and limitations.
 
 ## Run tests
 
